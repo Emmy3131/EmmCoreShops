@@ -11,7 +11,7 @@ const NewArrival = () => {
     const fetchNewArrivals = async () => {
       try {
         const res = await api.get(
-          "/products/new-arrivals"
+          "/products/new-arrivals?limit=8"
         );
 
         setProducts(
@@ -37,7 +37,7 @@ const NewArrival = () => {
       subtitle="Fresh products just added to our store"
       products={products}
       loading={loading}
-      viewAllLink="/products"
+      viewAllLink="/products/new-arrivals"
       emptyMessage="No new arrivals available right now."
     />
   );

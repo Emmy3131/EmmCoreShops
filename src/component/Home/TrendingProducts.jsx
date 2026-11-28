@@ -11,7 +11,7 @@ const TrendingProducts = () => {
     const fetchTrendingProducts = async () => {
       try {
         const res = await api.get(
-          "/products/trending"
+          "/products/trending?limit=8"
         );
 
         setProducts(
@@ -37,7 +37,7 @@ const TrendingProducts = () => {
       subtitle="What shoppers are loving right now"
       products={products}
       loading={loading}
-      viewAllLink="/products"
+      viewAllLink="/products/trending"
       emptyMessage="No trending products available right now."
     />
   );

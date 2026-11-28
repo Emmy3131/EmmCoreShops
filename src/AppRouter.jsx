@@ -13,6 +13,9 @@ import Cart from "./pages/public/Cart";
 import Deals from "./pages/public/Deal";
 import StaticPage from "./component/CMS/StaticsPages";
 import AllProduct from "./pages/public/AllProducts";
+import NewArrival from "./pages/public/NewArrivalPage";
+import TrendingProducts from "./pages/public/TrendingProductsPage";
+
 
 /* AUTH */
 import Login from "./pages/Auth/Login";
@@ -92,6 +95,8 @@ const AppRouter = () => {
           <Route path="/search" element={<SearchProducts />} />
           <Route path="/page/:slug" element={<StaticPage />} />
           <Route path="/products" element={<AllProduct />} />
+          <Route path="/products/new-arrivals" element={<NewArrival />} />
+          <Route path="/products/trending" element={<TrendingProducts />} />
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/preview/:slug" element={<PreviewPage />} />
 
@@ -118,6 +123,9 @@ const AppRouter = () => {
             <Route path="/vendor/dashboard" element={<VendorDashboard />} />
           </Route>
         </Route>
+
+
+        
 
         {/* ================= ADMIN AREA ================= */}
         <Route element={<ProtectedRoute />}>

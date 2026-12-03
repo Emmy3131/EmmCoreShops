@@ -70,6 +70,9 @@ import CreateCMSPage from "./pages/Admin/CMSPages/CreateCMSPage";
 import EditCMSPage from "./pages/Admin/CMSPages/EditCMSPage";
 import ReferralManagement from "./pages/Admin/ReferralManagement";
 import WithdrawalManagement from "./pages/Admin/WithdrawalManagement";
+import AdminList from "./pages/SupperAdmin/Admins/AdminList";
+import CreateAdmin from "./pages/SupperAdmin/Admins/CreateAdmin";
+import EditAdmin from "./pages/SupperAdmin/Admins/EditAdmin";
 
 import { useAuth } from "./Context/AuthContext";
 import ScrollToTop from "./Context/ScrollToTop";
@@ -174,6 +177,21 @@ const AppRouter = () => {
             <Route
               path="/superadmin/staff/:id"
               element={<EditStaff />}
+            />
+
+            <Route
+              path="/superadmin/admins"
+              element={<AdminList />}
+            />
+
+            <Route
+              path="/superadmin/admins/create"
+              element={<CreateAdmin />}
+            />
+
+            <Route
+              path="/superadmin/admins/:id"
+              element={<EditAdmin />}
             />
           </Route>
         </Route>

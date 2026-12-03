@@ -19,8 +19,6 @@ import {
   FaFileCode,
   FaUsersCog,
   FaUserPlus,
-  FaShieldAlt,
-  FaCogs,
 } from "react-icons/fa";
 
 const AdminMenu = () => {
@@ -59,6 +57,7 @@ const AdminMenu = () => {
             icon={<FaChartBar />}
           />
 
+          {/* ASSISTANT ADMIN MANAGEMENT */}
           <MenuItem
             to="/superadmin/staff"
             title="Assistant Admins"
@@ -71,6 +70,26 @@ const AdminMenu = () => {
             icon={<FaUserPlus />}
           />
 
+          {/* REGULAR ADMIN MANAGEMENT */}
+          <div className="px-3 mt-6 mb-3">
+            <p className="text-[10px] uppercase tracking-widest font-bold text-blue-500">
+              Admin Management
+            </p>
+          </div>
+
+          <MenuItem
+            to="/superadmin/admins"
+            title="Admin Accounts"
+            icon={<FaUsers />}
+          />
+
+          <MenuItem
+            to="/superadmin/admins/create"
+            title="Create Admin"
+            icon={<FaUserPlus />}
+          />
+
+          {/* ADMIN OPERATIONS */}
           <div className="px-3 mt-6 mb-3">
             <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
               Admin Operations
@@ -91,7 +110,7 @@ const AdminMenu = () => {
         </div>
       )}
 
-      {/* Dashboard */}
+      {/* DASHBOARD */}
       {!isSuperAdmin && (
         <MenuItem
           to="/admin/dashboard"
@@ -100,7 +119,7 @@ const AdminMenu = () => {
         />
       )}
 
-      {/* Users / Customers */}
+      {/* USERS / CUSTOMERS */}
       {hasPermission("customers:read") && (
         <MenuItem
           to="/admin/users"
@@ -109,7 +128,7 @@ const AdminMenu = () => {
         />
       )}
 
-      {/* Orders */}
+      {/* ORDERS */}
       {hasPermission("orders:read") && (
         <MenuItem
           to="/admin/orders"
@@ -118,7 +137,7 @@ const AdminMenu = () => {
         />
       )}
 
-      {/* Products */}
+      {/* PRODUCTS */}
       {hasPermission("products:read") && (
         <MenuItem
           to="/admin/products"
@@ -127,7 +146,7 @@ const AdminMenu = () => {
         />
       )}
 
-      {/* Full Admin and Super Admin only */}
+      {/* FULL ADMIN AND SUPER ADMIN ONLY */}
       {isFullAdmin && (
         <>
           <MenuItem

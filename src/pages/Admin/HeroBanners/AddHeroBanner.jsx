@@ -1,7 +1,14 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { FaArrowLeft, FaSave, FaImage, FaPlus } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaSave,
+  FaImage,
+  FaPlus,
+  FaExternalLinkAlt,
+} from "react-icons/fa";
 
 import api from "../../../library/api";
 
@@ -9,7 +16,6 @@ const AddHeroBanner = () => {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
-
   const [preview, setPreview] = useState(null);
 
   const [formData, setFormData] = useState({
@@ -18,9 +24,20 @@ const AddHeroBanner = () => {
     image: "",
     buttonText: "Shop Now",
     buttonLink: "/",
+    learnMoreText: "Learn More",
+    learnMoreLink: "",
     active: true,
     order: 0,
   });
+
+  // Clean up temporary image preview URL.
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
 
   /* ================= INPUT ================= */
 
@@ -29,7 +46,6 @@ const AddHeroBanner = () => {
 
     setFormData((prev) => ({
       ...prev,
-
       [name]: type === "checkbox" ? checked : value,
     }));
   };
@@ -42,13 +58,8 @@ const AddHeroBanner = () => {
 
       reader.readAsDataURL(file);
 
-      reader.onload = () => {
-        resolve(reader.result);
-      };
-
-      reader.onerror = (error) => {
-        reject(error);
-      };
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
     });
   };
 
@@ -59,15 +70,19 @@ const AddHeroBanner = () => {
 
     if (!file) return;
 
-    const base64 = await convertToBase64(file);
+    try {
+      const base64 = await convertToBase64(file);
 
-    setFormData((prev) => ({
-      ...prev,
+      setFormData((prev) => ({
+        ...prev,
+        image: base64,
+      }));
 
-      image: base64,
-    }));
-
-    setPreview(URL.createObjectURL(file));
+      setPreview(URL.createObjectURL(file));
+    } catch (error) {
+      console.error("Image conversion error:", error);
+      alert("Unable to process this image. Please try another image.");
+    }
   };
 
   /* ================= SUBMIT ================= */
@@ -75,96 +90,77 @@ const AddHeroBanner = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!formData.image) {
+      alert("Please select a banner image.");
+      return;
+    }
+
+    if (
+      formData.learnMoreLink.trim() &&
+      !formData.learnMoreText.trim()
+    ) {
+      alert("Please provide text for the Learn More link.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const res = await api.post("/hero-banners", formData);
+      const payload = {
+        ...formData,
+        title: formData.title.trim(),
+        subtitle: formData.subtitle.trim(),
+        buttonText: formData.buttonText.trim(),
+        buttonLink: formData.buttonLink.trim(),
+        learnMoreText: formData.learnMoreText.trim(),
+        learnMoreLink: formData.learnMoreLink.trim(),
+        order: Number(formData.order),
+      };
+
+      const res = await api.post("/hero-banners", payload);
 
       if (res.data.status === "success") {
-        alert("Hero banner created successfully");
+        alert("Hero banner created successfully!");
 
         navigate("/admin/hero-banners");
       }
     } catch (error) {
       console.error(
         "Create banner error:",
-        error.response?.data || error.message,
+        error.response?.data || error.message
       );
 
-      alert(error.response?.data?.message || "Failed to create banner");
+      alert(
+        error.response?.data?.message ||
+          "Failed to create banner. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      className="
-      min-h-screen
-      bg-gray-50
-      p-4
-      md:p-8
-      "
-    >
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+
       {/* HEADER */}
 
-      <div
-        className="
-        bg-gradient-to-r
-        from-pink-600
-        via-purple-600
-        to-indigo-600
-        rounded-3xl
-        p-8
-        text-white
-        shadow-xl
-        mb-6
-        "
-      >
-        <div
-          className="
-          flex
-          justify-between
-          items-center
-          "
-        >
+      <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 rounded-3xl p-6 md:p-8 text-white shadow-xl mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5">
           <div>
-            <h1
-              className="
-              text-3xl
-              font-bold
-              flex
-              gap-3
-              items-center
-              "
-            >
+            <h1 className="text-2xl md:text-3xl font-bold flex gap-3 items-center">
               <FaPlus />
               Add Hero Banner
             </h1>
 
-            <p
-              className="
-              text-white/80
-              mt-2
-              "
-            >
-              Create homepage promotional slider
+            <p className="text-white/80 mt-2">
+              Create a promotional banner for your homepage.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="
-            bg-white
-            text-purple-700
-            px-5
-            py-3
-            rounded-xl
-            flex
-            gap-2
-            items-center
-            font-semibold
-            "
+            className="bg-white text-blue-700 px-5 py-3 rounded-xl flex gap-2 items-center font-semibold hover:bg-blue-50 transition"
           >
             <FaArrowLeft />
             Back
@@ -172,229 +168,232 @@ const AddHeroBanner = () => {
         </div>
       </div>
 
-      <div
-        className="
-        grid
-        lg:grid-cols-3
-        gap-6
-        "
-      >
+      <div className="grid lg:grid-cols-3 gap-6">
+
         {/* FORM */}
 
         <form
           onSubmit={handleSubmit}
-          className="
-          lg:col-span-2
-          bg-white
-          rounded-3xl
-          shadow-lg
-          p-6
-          space-y-5
-          "
+          className="lg:col-span-2 bg-white rounded-3xl shadow-lg p-6 space-y-6"
         >
-          <input
-            name="title"
-            value={formData.title}
-            onChange={handleChange}
-            placeholder="Banner title"
-            required
-            className="
-            w-full
-            border
-            rounded-xl
-            p-3
-            "
-          />
-
-          <textarea
-            name="subtitle"
-            value={formData.subtitle}
-            onChange={handleChange}
-            placeholder="Banner subtitle"
-            rows="4"
-            className="
-            w-full
-            border
-            rounded-xl
-            p-3
-            "
-          />
+          {/* BANNER INFORMATION */}
 
           <div>
-            <label
-              className="
-              font-semibold
-              block
-              mb-2
-              "
-            >
+            <h2 className="text-lg font-bold text-gray-800 mb-4">
+              Banner Information
+            </h2>
+
+            <div className="space-y-4">
+              <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="Banner title"
+                required
+                className="w-full border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+
+              <textarea
+                name="subtitle"
+                value={formData.subtitle}
+                onChange={handleChange}
+                placeholder="Banner subtitle or description"
+                rows="4"
+                className="w-full border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+              />
+            </div>
+          </div>
+
+          {/* BANNER IMAGE */}
+
+          <div>
+            <h2 className="text-lg font-bold text-gray-800 mb-3">
               Banner Image
-            </label>
+            </h2>
 
             <input
               type="file"
               accept="image/*"
               onChange={handleImage}
               required
-              className="
-              border
-              rounded-xl
-              p-3
-              w-full
-              "
+              className="border border-gray-200 rounded-xl p-3 w-full"
+            />
+
+            <p className="text-xs text-gray-500 mt-2">
+              Select the image that will appear in your homepage slider.
+            </p>
+          </div>
+
+          {/* PRIMARY BUTTON */}
+
+          <div className="border-t pt-5">
+            <h2 className="text-lg font-bold text-gray-800 mb-4">
+              Main Action Button
+            </h2>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <input
+                type="text"
+                name="buttonText"
+                value={formData.buttonText}
+                onChange={handleChange}
+                placeholder="Button text"
+                className="border border-gray-200 rounded-xl p-3 w-full"
+              />
+
+              <input
+                type="text"
+                name="buttonLink"
+                value={formData.buttonLink}
+                onChange={handleChange}
+                placeholder="Button destination (e.g. /shop)"
+                className="border border-gray-200 rounded-xl p-3 w-full"
+              />
+            </div>
+
+            <p className="text-xs text-gray-500 mt-2">
+              This is your main promotional button, such as Shop Now.
+            </p>
+          </div>
+
+          {/* LEARN MORE LINK */}
+
+          <div className="border-t pt-5">
+            <h2 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
+              <FaExternalLinkAlt className="text-blue-600" />
+              Learn More Link
+            </h2>
+
+            <p className="text-sm text-gray-500 mb-4">
+              Add a second link so visitors can read more about this banner or promotion.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Link Text
+                </label>
+
+                <input
+                  type="text"
+                  name="learnMoreText"
+                  value={formData.learnMoreText}
+                  onChange={handleChange}
+                  placeholder="e.g. Learn More"
+                  className="border border-gray-200 rounded-xl p-3 w-full focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Destination Link
+                </label>
+
+                <input
+                  type="text"
+                  name="learnMoreLink"
+                  value={formData.learnMoreLink}
+                  onChange={handleChange}
+                  placeholder="e.g. /promotion-details"
+                  className="border border-gray-200 rounded-xl p-3 w-full focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <p className="text-xs text-gray-500 mt-2">
+              You can enter an internal route such as /about-promotion or a full external URL.
+              Leave the destination empty if you do not want a Learn More link.
+            </p>
+          </div>
+
+          {/* DISPLAY ORDER */}
+
+          <div className="border-t pt-5">
+            <label className="block font-semibold text-gray-800 mb-2">
+              Display Order
+            </label>
+
+            <input
+              type="number"
+              name="order"
+              min="0"
+              value={formData.order}
+              onChange={handleChange}
+              className="border border-gray-200 rounded-xl p-3 w-full focus:ring-2 focus:ring-blue-500 outline-none"
             />
           </div>
 
-          <div
-            className="
-            grid
-            md:grid-cols-2
-            gap-4
-            "
-          >
-            <input
-              name="buttonText"
-              value={formData.buttonText}
-              onChange={handleChange}
-              placeholder="Button text"
-              className="
-              border
-              rounded-xl
-              p-3
-              "
-            />
+          {/* ACTIVE STATUS */}
 
-            <input
-              name="buttonLink"
-              value={formData.buttonLink}
-              onChange={handleChange}
-              placeholder="Button link"
-              className="
-              border
-              rounded-xl
-              p-3
-              "
-            />
-          </div>
-
-          <input
-            type="number"
-            name="order"
-            value={formData.order}
-            onChange={handleChange}
-            placeholder="Display order"
-            className="
-            border
-            rounded-xl
-            p-3
-            w-full
-            "
-          />
-
-          <label
-            className="
-            flex
-            items-center
-            gap-3
-            "
-          >
+          <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               name="active"
               checked={formData.active}
               onChange={handleChange}
+              className="w-4 h-4 accent-blue-600"
             />
-            Publish banner immediately
+
+            <span className="text-sm font-medium text-gray-700">
+              Publish banner immediately
+            </span>
           </label>
 
+          {/* SUBMIT */}
+
           <button
+            type="submit"
             disabled={loading}
-            className="
-            bg-gradient-to-r
-            from-pink-600
-            to-purple-600
-            text-white
-            px-6
-            py-3
-            rounded-xl
-            flex
-            items-center
-            gap-2
-            "
+            className="bg-gradient-to-r from-blue-700 to-cyan-500 text-white px-6 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <FaSave />
-
             {loading ? "Saving..." : "Create Banner"}
           </button>
         </form>
 
         {/* PREVIEW */}
 
-        <div
-          className="
-          bg-white
-          rounded-3xl
-          shadow-lg
-          p-6
-          "
-        >
-          <h2
-            className="
-            font-bold
-            flex
-            items-center
-            gap-2
-            mb-4
-            "
-          >
+        <div className="bg-white rounded-3xl shadow-lg p-6 h-fit">
+          <h2 className="font-bold flex items-center gap-2 mb-4 text-gray-800">
             <FaImage />
-            Preview
+            Banner Preview
           </h2>
 
           {preview ? (
             <img
               src={preview}
-              className="
-              h-48
-              w-full
-              object-cover
-              rounded-2xl
-              "
+              alt="Hero banner preview"
+              className="h-48 w-full object-cover rounded-2xl"
             />
           ) : (
-            <div
-              className="
-              h-48
-              bg-gray-100
-              rounded-2xl
-              flex
-              justify-center
-              items-center
-              text-gray-400
-              "
-            >
+            <div className="h-48 bg-gray-100 rounded-2xl flex justify-center items-center text-gray-400">
               Image Preview
             </div>
           )}
 
-          <h3
-            className="
-            text-xl
-            font-bold
-            mt-4
-            "
-          >
+          <h3 className="text-xl font-bold mt-4 text-gray-800">
             {formData.title || "Banner Title"}
           </h3>
 
-          <p
-            className="
-            text-gray-500
-            mt-2
-            "
-          >
+          <p className="text-gray-500 mt-2 text-sm">
             {formData.subtitle || "Banner description"}
           </p>
+
+          <div className="flex flex-wrap items-center gap-3 mt-5">
+            {formData.buttonText && (
+              <span className="inline-flex bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                {formData.buttonText}
+              </span>
+            )}
+
+            {formData.learnMoreLink && (
+              <span className="inline-flex items-center gap-2 text-blue-700 font-semibold text-sm">
+                {formData.learnMoreText || "Learn More"}
+                <FaExternalLinkAlt size={11} />
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>

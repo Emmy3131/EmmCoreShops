@@ -1,3 +1,4 @@
+
 import {
   FaShoppingCart,
   FaSearch,
@@ -10,6 +11,8 @@ import {
   FaBox,
   FaHeart,
   FaSignOutAlt,
+  FaTimes,
+  FaArrowRight,
 } from "react-icons/fa";
 
 import { useEffect, useState } from "react";
@@ -17,16 +20,23 @@ import { useNavigate, Link, NavLink } from "react-router-dom";
 
 import api from "../../library/api";
 import { useAuth } from "../../Context/AuthContext";
-import { useCart, } from "../../Context/CartCountContext";
-import { getGuestCartCount } from "../../library/guestCart";
+import { useCart } from "../../Context/CartCountContext";
 import Button from "../UI/Button";
+
+/* =========================================
+   CATEGORY NAME FORMATTER
+   Capitalizes only the first letter.
+========================================= */
+
+const formatCategoryName = (name = "") => {
+  const formattedName = String(name).trim().toLowerCase();
+
+  return formattedName.charAt(0).toUpperCase() + formattedName.slice(1);
+};
 
 const DesktopHeader = () => {
   const { user, logout } = useAuth();
-
-  // GLOBAL CART COUNT
   const { cartCount } = useCart();
-  // const [guestCount, setGuestCount] = useState(0);
 
   const navigate = useNavigate();
 
@@ -34,12 +44,10 @@ const DesktopHeader = () => {
   const [search, setSearch] = useState("");
   const [showCategoryMenu, setShowCategoryMenu] = useState(false);
   const [pages, setPages] = useState([]);
-  const [showHelpMenu, setShowHelpMenu] = useState(false);
-
-
 
   /* =========================================
      FETCH CATEGORIES
+     Original API call preserved.
   ========================================= */
 
   useEffect(() => {
@@ -68,9 +76,7 @@ const DesktopHeader = () => {
 
     if (!search.trim()) return;
 
-    navigate(
-      `/search?keyword=${encodeURIComponent(search.trim())}`
-    );
+    navigate(`/search?keyword=${encodeURIComponent(search.trim())}`);
   };
 
   /* =========================================
@@ -81,138 +87,106 @@ const DesktopHeader = () => {
     navigate("/cart");
   };
 
+  /* =========================================
+     FETCH HELP PAGES
+     Original API call preserved.
+  ========================================= */
 
   useEffect(() => {
     const fetchHelpPages = async () => {
       try {
         const res = await api.get("/pages/published");
-        if (res.data.status === 'success') {
+
+        if (res.data.status === "success") {
           setPages(res.data.data || []);
         }
       } catch (error) {
         console.error("Failed to load Help CMS pages:", error);
       }
     };
+
     fetchHelpPages();
   }, []);
 
-  // Only show pages belonging to the Help section
   const helpPages = pages.filter(
-    (page) => page.section === "help",
+    (page) => page.section === "help"
   );
 
+  const closeCategoryMenu = () => {
+    setShowCategoryMenu(false);
+  };
+
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-md">
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
 
       {/* =========================================
           PROMO BAR
       ========================================= */}
 
-      <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 text-white text-center py-2 text-sm font-medium">
+      <div className="bg-gradient-to-r from-blue-800 via-blue-700 to-cyan-600 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
 
-        <span className="hidden sm:inline">
-          🚀 Fast delivery. Secure payments. Shop smarter with EmmCoreShops.
-        </span>
+          <span className="text-sm">🚀</span>
 
-        <span className="sm:hidden">
-          🚀 Shop smarter. Shop securely.
-        </span>
+          <p className="text-[11px] sm:text-xs font-medium tracking-wide">
+            <span className="hidden sm:inline">
+              Fast Delivery
+              <span className="mx-2 opacity-50">|</span>
+              Secure Payments
+              <span className="mx-2 opacity-50">|</span>
+            </span>
+            Shop smarter with EmmCoreShops.
+          </p>
 
+        </div>
       </div>
-
 
       {/* =========================================
           MAIN HEADER
       ========================================= */}
 
-      <div className="bg-white border-b border-slate-200">
+      <div className="bg-white border-b border-slate-100">
 
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
 
-          <div className="flex items-center gap-8">
+          <div className="min-h-[82px] flex items-center gap-4 lg:gap-8">
 
-            {/* =====================================
-                LOGO
-            ===================================== */}
+            {/* LOGO */}
 
-            <Link
-              to="/"
-              className="flex-shrink-0 group"
-            >
+            <Link to="/" className="shrink-0 group">
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-
-                EmmCore
-
-                <span className="text-blue-600">
-                  Shops
-                </span>
-
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                EmmCore<span className="text-blue-600">Shops</span>
               </h1>
 
-              <p className="text-xs text-slate-500 font-medium">
-                Shop smart. Shop secure.
+              <p className="text-[10px] sm:text-[11px] text-slate-500 font-semibold tracking-wider">
+                SHOP SMART. SHOP SECURE.
               </p>
 
             </Link>
 
-
-            {/* =====================================
-                SEARCH
-            ===================================== */}
+            {/* DESKTOP SEARCH */}
 
             <form
               onSubmit={handleSearch}
-              className="flex flex-1 max-w-3xl"
+              className="hidden md:flex flex-1 max-w-2xl"
             >
 
-              <div
-                className="
-                  flex
-                  items-center
-                  w-full
-                  bg-slate-100
-                  border
-                  border-transparent
-                  focus-within:border-blue-500
-                  focus-within:bg-white
-                  rounded-xl
-                  overflow-hidden
-                  transition-all
-                  duration-300
-                "
-              >
+              <div className="flex items-center w-full bg-slate-50 border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
 
-                <FaSearch className="ml-4 text-slate-400" />
+                <FaSearch className="ml-4 text-slate-400 shrink-0" />
 
                 <input
-                  type="text"
+                  type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search for products, brands and categories..."
-                  className="
-                    w-full
-                    px-4
-                    py-3.5
-                    bg-transparent
-                    outline-none
-                    text-sm
-                    text-slate-800
-                    placeholder:text-slate-400
-                  "
+                  placeholder="Search products, brands and categories..."
+                  className="w-full min-w-0 px-3 py-3.5 bg-transparent outline-none text-sm text-slate-800 placeholder:text-slate-400"
                 />
 
                 <button
                   type="submit"
-                  className="
-                    h-full
-                    px-6
-                    py-3.5
-                    bg-blue-600
-                    text-white
-                    hover:bg-blue-700
-                    transition-colors
-                  "
+                  className="px-6 py-3.5 bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
                 >
                   Search
                 </button>
@@ -221,414 +195,202 @@ const DesktopHeader = () => {
 
             </form>
 
+            {/* RIGHT ACTIONS */}
 
-            {/* =====================================
-                RIGHT ACTIONS
-            ===================================== */}
+            <div className="ml-auto flex items-center gap-3 sm:gap-5">
 
-            <div className="flex items-center gap-5">
+              {/* HELP DROPDOWN */}
 
-              {/* ================= HELP ================= */}
-              <div className="relative group">
-                {/* ================= HELP BUTTON ================= */}
+              <div className="relative group hidden lg:block">
+
                 <button
                   type="button"
-                  className="
-      flex
-      items-center
-      gap-2
-      text-sm
-      font-medium
-      text-gray-700
-      hover:text-blue-600
-      transition-colors
-      duration-200
-    "
+                  className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors"
                 >
                   <FaQuestionCircle className="text-lg" />
-
                   <span>Help</span>
-
-                  <FaChevronDown
-                    className="
-        text-xs
-        transition-transform
-        duration-200
-        group-hover:rotate-180
-      "
-                  />
+                  <FaChevronDown className="text-[10px] group-hover:rotate-180 transition-transform duration-200" />
                 </button>
 
-                {/* ================= HELP DROPDOWN ================= */}
-                <div
-                  className="
-      absolute
-      right-0
-      top-full
-      mt-3
-      w-72
-      bg-white
-      rounded-2xl
-      shadow-2xl
-      border
-      border-gray-100
-      overflow-hidden
-      z-50
+                <div className="absolute right-0 top-full pt-4 w-72 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
 
-      opacity-0
-      invisible
-      translate-y-2
+                  <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
 
-      group-hover:opacity-100
-      group-hover:visible
-      group-hover:translate-y-0
+                    <div className="bg-gradient-to-r from-blue-700 to-cyan-500 p-5 text-white">
 
-      transition-all
-      duration-200
-    "
-                >
-                  {/* ================= HEADER ================= */}
-                  <div
-                    className="
-        px-5
-        py-4
-        bg-gradient-to-r
-        from-blue-600
-        to-cyan-500
-        text-white
-      "
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="
-            w-9
-            h-9
-            rounded-full
-            bg-white/20
-            flex
-            items-center
-            justify-center
-          "
-                      >
-                        <FaQuestionCircle />
+                      <div className="flex items-center gap-3">
+
+                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                          <FaQuestionCircle />
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-sm">
+                            Help Center
+                          </h3>
+
+                          <p className="text-xs text-white/80 mt-1">
+                            How can we help you?
+                          </p>
+                        </div>
+
                       </div>
 
-                      <div>
-                        <h3 className="font-bold text-sm">
-                          Help Center
-                        </h3>
-
-                        <p className="text-xs text-white/80 mt-0.5">
-                          How can we help you?
-                        </p>
-                      </div>
                     </div>
-                  </div>
 
-                  {/* ================= CMS LINKS ================= */}
-                  <div className="py-2 max-h-[420px] overflow-y-auto">
-                    {helpPages?.length > 0 ? (
-                      helpPages.map((page) => (
-                        <Link
-                          key={page._id || page.slug}
-                          to={`/page/${page.slug}`}
-                          onClick={() => {
-                            window.scrollTo({
-                              top: 0,
-                              behavior: "smooth",
-                            });
-                          }}
-                          className="
-              group/item
-              flex
-              items-center
-              justify-between
-              gap-3
-              px-5
-              py-3
-              text-sm
-              text-gray-700
-              hover:bg-blue-50
-              hover:text-blue-600
-              transition-colors
-              duration-200
-            "
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            {/* ICON */}
-                            <div
-                              className="
-                  w-8
-                  h-8
-                  rounded-lg
-                  bg-gray-100
-                  group-hover/item:bg-blue-100
-                  flex
-                  items-center
-                  justify-center
-                  flex-shrink-0
-                  transition-colors
-                  duration-200
-                "
-                            >
-                              <FaQuestionCircle
-                                className="
-                    text-gray-400
-                    group-hover/item:text-blue-600
-                    text-sm
-                    transition-colors
-                  "
-                              />
-                            </div>
+                    <div className="py-2 max-h-80 overflow-y-auto">
 
-                            {/* TITLE */}
-                            <span className="truncate font-medium">
+                      {helpPages.length > 0 ? (
+                        helpPages.map((page) => (
+
+                          <Link
+                            key={page._id || page.slug}
+                            to={`/page/${page.slug}`}
+                            onClick={() => {
+                              window.scrollTo({
+                                top: 0,
+                                behavior: "smooth",
+                              });
+                            }}
+                            className="flex items-center justify-between gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                          >
+
+                            <span className="font-medium truncate">
                               {page.title}
                             </span>
-                          </div>
 
-                          {/* ARROW */}
-                          <FaChevronDown
-                            className="
-                -rotate-90
-                text-[10px]
-                text-gray-400
-                group-hover/item:text-blue-600
-                flex-shrink-0
-                transition-colors
-              "
-                          />
-                        </Link>
-                      ))
-                    ) : (
-                      <div className="px-5 py-6 text-center">
-                        <FaQuestionCircle className="mx-auto text-2xl text-gray-300 mb-2" />
+                            <FaArrowRight className="text-xs shrink-0" />
 
-                        <p className="text-sm text-gray-500">
-                          Help pages are currently unavailable.
+                          </Link>
+
+                        ))
+                      ) : (
+
+                        <div className="px-5 py-6 text-center">
+                          <FaQuestionCircle className="mx-auto text-2xl text-slate-300 mb-2" />
+
+                          <p className="text-sm text-slate-500">
+                            Help pages are currently unavailable.
+                          </p>
+                        </div>
+
+                      )}
+
+                    </div>
+
+                    {helpPages.length > 0 && (
+                      <div className="border-t border-slate-100 px-5 py-3 bg-slate-50">
+                        <p className="text-[11px] text-slate-400 text-center">
+                          Need more help? Select an option above.
                         </p>
                       </div>
                     )}
+
                   </div>
 
-                  {/* ================= FOOTER ================= */}
-                  {helpPages?.length > 0 && (
-                    <div className="border-t border-gray-100 px-5 py-3 bg-gray-50">
-                      <p className="text-[11px] text-gray-400 text-center">
-                        Need more help? Select an option above.
-                      </p>
-                    </div>
-                  )}
                 </div>
+
               </div>
 
-
-              {/* =====================================
-                  ACCOUNT
-              ===================================== */}
+              {/* ACCOUNT */}
 
               {user ? (
 
                 <div className="relative group">
 
                   <button
-                    className="
-                      flex
-                      items-center
-                      gap-2
-                      text-slate-700
-                      hover:text-blue-600
-                      transition-colors
-                    "
+                    type="button"
+                    className="flex items-center gap-2 text-slate-700 hover:text-blue-600 transition-colors"
                   >
 
-                    <div
-                      className="
-                        w-9
-                        h-9
-                        rounded-full
-                        bg-blue-100
-                        text-blue-600
-                        flex
-                        items-center
-                        justify-center
-                      "
-                    >
+                    <div className="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">
                       <FaUser />
                     </div>
 
-                    <span className="hidden xl:block text-sm font-semibold">
-                      {user.firstName}
-                    </span>
-
-                    <FaChevronDown
-                      size={12}
-                      className="hidden xl:block"
-                    />
-
-                  </button>
-
-
-                  {/* ACCOUNT DROPDOWN */}
-
-                  <div
-                    className="
-                      absolute
-                      right-0
-                      top-full
-                      mt-4
-                      w-72
-                      bg-white
-                      rounded-2xl
-                      shadow-2xl
-                      border
-                      border-slate-100
-                      overflow-hidden
-                      opacity-0
-                      invisible
-                      translate-y-2
-                      group-hover:opacity-100
-                      group-hover:visible
-                      group-hover:translate-y-0
-                      transition-all
-                      duration-300
-                    "
-                  >
-
-                    <div
-                      className="
-                        bg-gradient-to-r
-                        from-blue-700
-                        to-cyan-500
-                        text-white
-                        p-5
-                      "
-                    >
-
-                      <p className="text-sm text-blue-100">
+                    <div className="hidden xl:block text-left">
+                      <p className="text-[10px] text-slate-400">
                         Welcome back
                       </p>
 
-                      <h3 className="font-bold text-lg">
+                      <p className="text-sm font-bold">
                         {user.firstName}
-                      </h3>
-
+                      </p>
                     </div>
 
+                    <FaChevronDown className="hidden xl:block text-[10px]" />
 
-                    <div className="p-2">
+                  </button>
 
-                      <Link
-                        to="/profile"
-                        className="
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          hover:bg-blue-50
-                          hover:text-blue-600
-                          transition-colors
-                        "
-                      >
-                        <FaUser />
-                        Profile
-                      </Link>
+                  {/* ACCOUNT DROPDOWN */}
 
+                  <div className="absolute right-0 top-full pt-4 w-72 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
 
-                      <Link
-                        to="/user/orders"
-                        className="
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          hover:bg-blue-50
-                          hover:text-blue-600
-                          transition-colors
-                        "
-                      >
-                        <FaBox />
-                        My Orders
-                      </Link>
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
 
+                      <div className="bg-gradient-to-r from-blue-700 to-cyan-500 text-white p-5">
 
-                      <Link
-                        to="/wishlist"
-                        className="
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          hover:bg-blue-50
-                          hover:text-blue-600
-                          transition-colors
-                        "
-                      >
-                        <FaHeart />
-                        Wishlist
-                      </Link>
+                        <p className="text-xs text-blue-100">
+                          Welcome back
+                        </p>
 
-                      <Link
-                        to="/user/refferal"
-                        className="
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          hover:bg-blue-50
-                          hover:text-blue-600
-                          transition-colors
-                        "
-                      >
-                        <FaWallet />
-                        Referral Bonus
-                      </Link>
+                        <h3 className="font-bold text-lg">
+                          {user.firstName}
+                        </h3>
 
-                      <Link
-                        to="/sell"
-                        className="
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          hover:bg-blue-50
-                          hover:text-blue-600
-                          transition-colors
-                        "
-                      >
-                        <FaStore />
-                        Sell on EmmCoreShops
-                      </Link>
+                      </div>
 
+                      <div className="p-2">
 
-                      <button
-                        onClick={logout}
-                        className="
-                          w-full
-                          flex
-                          items-center
-                          gap-3
-                          px-4
-                          py-3
-                          rounded-xl
-                          text-red-500
-                          hover:bg-red-50
-                          transition-colors
-                        "
-                      >
-                        <FaSignOutAlt />
-                        Logout
-                      </button>
+                        <Link
+                          to="/profile"
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        >
+                          <FaUser />
+                          Profile
+                        </Link>
+
+                        <Link
+                          to="/user/orders"
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        >
+                          <FaBox />
+                          My Orders
+                        </Link>
+
+                        <Link
+                          to="/wishlist"
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        >
+                          <FaHeart />
+                          Wishlist
+                        </Link>
+
+                        <Link
+                          to="/user/refferal"
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        >
+                          <FaWallet />
+                          Referral Bonus
+                        </Link>
+
+                        <Link
+                          to="/sell"
+                          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        >
+                          <FaStore />
+                          Sell on EmmCoreShops
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={logout}
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-red-500 hover:bg-red-50 transition-colors"
+                        >
+                          <FaSignOutAlt />
+                          Logout
+                        </button>
+
+                      </div>
 
                     </div>
 
@@ -638,23 +400,13 @@ const DesktopHeader = () => {
 
               ) : (
 
-                /* =====================================
-                   AUTH ACTIONS
-                ===================================== */
+                /* LOGIN AND SIGNUP */
 
-                <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-2">
 
                   <Link
                     to="/login"
-                    className="
-                      px-4
-                      py-2
-                      text-sm
-                      font-semibold
-                      text-slate-600
-                      hover:text-blue-600
-                      transition-colors
-                    "
+                    className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors"
                   >
                     Login
                   </Link>
@@ -671,68 +423,27 @@ const DesktopHeader = () => {
 
               )}
 
-
-              {/* =====================================
-                  GLOBAL CART
-              ===================================== */}
+              {/* CART */}
 
               <button
+                type="button"
                 onClick={handleCart}
-                className="
-                  relative
-                  flex
-                  items-center
-                  gap-3
-                  px-4
-                  py-2.5
-                  rounded-xl
-                  bg-blue-50
-                  text-blue-700
-                  hover:bg-blue-100
-                  transition-colors
-                "
+                className="relative flex items-center gap-3 px-3 sm:px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 hover:bg-blue-100 transition-all"
               >
-
-                {/* CART ICON */}
 
                 <div className="relative">
 
                   <FaShoppingCart size={21} />
 
-
-                  {/* GLOBAL CART BADGE */}
-
                   {cartCount > 0 && (
 
-                    <span
-                      className="
-                        absolute
-                        -top-3
-                        -right-3
-                        min-w-5
-                        h-5
-                        px-1
-                        rounded-full
-                        bg-cyan-500
-                        text-white
-                        text-[10px]
-                        font-bold
-                        flex
-                        items-center
-                        justify-center
-                        border-2
-                        border-white
-                      "
-                    >
+                    <span className="absolute -top-3 -right-3 min-w-5 h-5 px-1 rounded-full bg-cyan-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">
                       {cartCount}
                     </span>
 
                   )}
 
                 </div>
-
-
-                {/* CART DETAILS */}
 
                 <div className="hidden xl:block text-left">
 
@@ -741,8 +452,7 @@ const DesktopHeader = () => {
                   </p>
 
                   <p className="font-bold text-sm">
-                    {cartCount}{" "}
-                    {cartCount === 1 ? "Item" : "Items"}
+                    {cartCount} {cartCount === 1 ? "Item" : "Items"}
                   </p>
 
                 </div>
@@ -753,242 +463,223 @@ const DesktopHeader = () => {
 
           </div>
 
+          {/* MOBILE SEARCH */}
+
+          <form
+            onSubmit={handleSearch}
+            className="md:hidden pb-4"
+          >
+
+            <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
+
+              <FaSearch className="ml-4 text-slate-400 shrink-0" />
+
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search products and brands..."
+                className="w-full min-w-0 px-3 py-3 bg-transparent outline-none text-sm"
+              />
+
+              <button
+                type="submit"
+                className="px-4 py-3 bg-blue-600 text-white text-sm font-semibold"
+              >
+                Search
+              </button>
+
+            </div>
+
+          </form>
+
+          {/* MOBILE AUTH */}
+
+          {!user && (
+
+            <div className="sm:hidden flex items-center gap-3 pb-3">
+
+              <Link
+                to="/login"
+                className="flex-1 text-center border border-slate-200 rounded-lg py-2 text-sm font-semibold text-slate-700"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/signup"
+                className="flex-1 text-center bg-blue-600 text-white rounded-lg py-2 text-sm font-semibold"
+              >
+                Create Account
+              </Link>
+
+            </div>
+
+          )}
+
         </div>
 
       </div>
-
 
       {/* =========================================
           CATEGORY NAVIGATION
       ========================================= */}
 
-      <nav className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <ul className="flex items-center gap-1 overflow-x-auto whitespace-nowrap scrollbar-hide">
+      <nav className="bg-slate-950 text-white border-b border-slate-800">
+
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
+
+          <div className="flex items-center gap-2">
 
             {/* ALL CATEGORIES */}
-            <li>
-              <NavLink
-                to="/products"
-                className={({ isActive }) =>
-                  `
-            flex
-            items-center
-            gap-2
-            px-5
-            py-3
-            text-sm
-            font-semibold
-            transition-all
-            duration-200
-            ${isActive
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                  }
-            `
-                }
-              >
-                <FaBars />
-                All Categories
-              </NavLink>
-            </li>
 
-            {/* CATEGORIES */}
-            {categories.slice(0, 8).map((category) => (
-              <li key={category._id}>
-                <NavLink
-                  to={`/category/${category._id}`}
-                  className={({ isActive }) =>
-                    `
-              inline-flex
-              items-center
-              px-4
-              py-3
-              text-sm
-              font-medium
-              transition-all
-              duration-200
-              ${isActive
-                      ? "bg-blue-600 text-white shadow-md"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+            <button
+              type="button"
+              onClick={() => setShowCategoryMenu(true)}
+              className="shrink-0 flex items-center gap-2 px-4 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors"
+            >
+              <FaBars />
+              <span>All Categories</span>
+            </button>
+
+            {/* CATEGORY LINKS */}
+
+            <ul className="flex items-center gap-1 overflow-x-auto whitespace-nowrap scrollbar-hide">
+
+              {categories.slice(0, 8).map((category) => (
+
+                <li key={category._id}>
+
+                  <NavLink
+                    to={`/category/${category._id}`}
+                    className={({ isActive }) =>
+                      `block px-3 sm:px-4 py-3.5 text-[11px] sm:text-xs font-semibold tracking-wide transition-colors ${isActive
+                        ? "text-cyan-300 bg-white/10"
+                        : "text-slate-300 hover:text-white hover:bg-white/5"
+                      }`
                     }
-              `
-                  }
-                >
-                  {category.name}
-                </NavLink>
-              </li>
-            ))}
+                  >
+                    {formatCategoryName(category.name)}
+                  </NavLink>
 
-          </ul>
+                </li>
+
+              ))}
+
+            </ul>
+
+          </div>
+
         </div>
+
       </nav>
 
-
       {/* =========================================
-          OVERLAY
+          CATEGORY OVERLAY
       ========================================= */}
 
       <div
-        onClick={() => setShowCategoryMenu(false)}
-        className={`
-          fixed
-          inset-0
-          bg-slate-950/60
-          z-[60]
-          transition-opacity
-          duration-300
-          ${showCategoryMenu
+        onClick={closeCategoryMenu}
+        className={`fixed inset-0 bg-slate-950/60 z-[60] transition-opacity duration-300 ${showCategoryMenu
             ? "opacity-100 visible"
-            : "opacity-0 invisible"
-          }
-        `}
+            : "opacity-0 invisible pointer-events-none"
+          }`}
       />
-
 
       {/* =========================================
           CATEGORY DRAWER
       ========================================= */}
 
       <aside
-        className={`
-          fixed
-          top-0
-          left-0
-          h-screen
-          w-full
-          max-w-md
-          bg-white
-          z-[70]
-          shadow-2xl
-          overflow-y-auto
-          transition-transform
-          duration-300
-          ${showCategoryMenu
+        className={`fixed top-0 left-0 h-screen w-full max-w-sm bg-white z-[70] shadow-2xl overflow-y-auto transition-transform duration-300 ${showCategoryMenu
             ? "translate-x-0"
             : "-translate-x-full"
-          }
-        `}
+          }`}
       >
 
         {/* DRAWER HEADER */}
 
-        <div
-          className="
-            sticky
-            top-0
-            z-10
-            bg-gradient-to-r
-            from-blue-700
-            to-cyan-500
-            text-white
-            p-5
-          "
-        >
+        <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-700 to-cyan-500 text-white p-5">
 
           <div className="flex items-center justify-between">
 
             <div>
-
-              <p className="text-sm text-blue-100">
-                Explore
+              <p className="text-xs text-blue-100 font-medium uppercase tracking-wider">
+                Explore EmmCoreShops
               </p>
 
-              <h2 className="text-xl font-bold">
+              <h2 className="text-xl font-bold mt-1">
                 Shop by Category
               </h2>
-
             </div>
 
-
             <button
-              onClick={() => setShowCategoryMenu(false)}
-              className="
-                w-10
-                h-10
-                rounded-full
-                bg-white/10
-                hover:bg-white/20
-                text-2xl
-                transition-colors
-              "
+              type="button"
+              onClick={closeCategoryMenu}
+              aria-label="Close categories"
+              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
             >
-              ×
+              <FaTimes />
             </button>
 
           </div>
 
-
           <Link
             to="/products"
-            onClick={() => setShowCategoryMenu(false)}
-            className="
-              flex
-              items-center
-              gap-4
-              mt-5
-              p-4
-              rounded-xl
-              bg-white/10
-              hover:bg-white/20
-              transition-colors
-            "
+            onClick={closeCategoryMenu}
+            className="flex items-center gap-4 mt-5 p-4 rounded-xl bg-white/15 hover:bg-white/25 transition-colors"
           >
 
             <FaStore size={22} />
 
             <div>
-
-              <h3 className="font-bold">
+              <h3 className="font-bold text-sm">
                 All Products
               </h3>
 
-              <p className="text-sm text-blue-100">
+              <p className="text-xs text-blue-100 mt-1">
                 Browse our complete collection
               </p>
-
             </div>
+
+            <FaArrowRight className="ml-auto text-sm" />
 
           </Link>
 
         </div>
 
-
         {/* CATEGORIES */}
 
-        <div className="p-5">
+        <div className="p-4">
 
-          <div className="space-y-3">
+          <div className="flex items-center justify-between mb-4">
+
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Available Categories
+            </h3>
+
+            <span className="text-xs text-slate-400">
+              {categories.length} categories
+            </span>
+
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
 
             {categories.map((category) => (
 
               <Link
                 key={category._id}
                 to={`/category/${category._id}`}
-                onClick={() => setShowCategoryMenu(false)}
-                className="
-                  flex
-                  items-center
-                  justify-between
-                  p-4
-                  rounded-xl
-                  border
-                  border-slate-200
-                  text-slate-700
-                  hover:border-blue-500
-                  hover:bg-blue-50
-                  hover:text-blue-600
-                  transition-all
-                "
+                onClick={closeCategoryMenu}
+                className="flex items-center justify-between gap-3 p-4 rounded-xl border border-slate-100 text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 transition-all"
               >
 
-                <span className="font-medium">
-                  {category.name}
+                <span className="text-sm font-semibold">
+                  {formatCategoryName(category.name)}
                 </span>
 
-                <span className="text-blue-500">
-                  →
-                </span>
+                <FaArrowRight className="text-xs text-blue-500" />
 
               </Link>
 

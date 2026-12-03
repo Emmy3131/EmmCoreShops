@@ -1,33 +1,30 @@
+
 import Hero from "../../component/Home/Hero";
 import FeaturedCategories from "../../component/Home/FeatureCategories";
-import FlashSales from "../../component/Home/Flashsales";
 import TrendingProducts from "../../component/Home/TrendingProducts";
 import Categories from "../../component/Products/Categories";
 import NewArrival from "../../component/Home/NewArrival";
 
 const Home = () => {
   return (
-    <div className="bg-slate-50 min-h-screen mt-8 lg:mt-0">
+    <main className="min-h-screen bg-slate-50">
 
-      {/* CATEGORIES */}
+      {/* MOBILE CATEGORY SHORTCUTS */}
       <Categories />
 
-      {/* HERO */}
+      {/* MAIN HERO AND PROMOTIONS */}
       <Hero />
 
       {/* NEW ARRIVALS */}
       <NewArrival />
 
-      {/* FLASH SALES */}
-      {/* <FlashSales /> */}
-
-      {/* TRENDING */}
+      {/* TRENDING PRODUCTS */}
       <TrendingProducts />
 
       {/* FEATURED CATEGORIES */}
       <FeaturedCategories />
 
-    </div>
+    </main>
   );
 };
 

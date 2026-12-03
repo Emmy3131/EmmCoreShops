@@ -16,6 +16,14 @@ const AdminLayout = () => {
   const [openSidebar, setOpenSidebar] = useState(false);
 
   const { user, logout } = useAuth();
+  const role = String(user?.role || "").trim().toLowerCase();
+
+  const panelLabel =
+    role === "superadmin"
+      ? "Super Admin Panel"
+      : role === "subadmin"
+        ? "Assistant Admin Panel"
+        : "Admin Panel";
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -118,7 +126,7 @@ const AdminLayout = () => {
                 </h1>
 
                 <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
-                  Admin Panel
+                  {panelLabel}
                 </p>
               </div>
             </div>
@@ -296,12 +304,7 @@ const AdminLayout = () => {
             "
           >
             {/* SECTION LABEL */}
-            <div className="px-3 mb-3">
-              <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                Main Menu
-              </p>
-            </div>
-
+            
             <AdminMenu />
           </div>
 

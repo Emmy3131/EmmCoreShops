@@ -1,9 +1,11 @@
+
 import { NavLink } from "react-router-dom";
 
 const MenuItem = ({ to, icon, title }) => {
   return (
     <NavLink
       to={to}
+      end
       className={({ isActive }) =>
         `
         group
@@ -28,6 +30,7 @@ const MenuItem = ({ to, icon, title }) => {
               text-white
               shadow-md
               shadow-blue-500/20
+              active
             `
           : `
               text-slate-600

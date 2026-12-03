@@ -1,3 +1,5 @@
+
+import { useAuth } from "../../Context/AuthContext";
 import MenuItem from "./MenuItem";
 
 import {
@@ -15,108 +17,180 @@ import {
   FaCog,
   FaImage,
   FaFileCode,
+  FaUsersCog,
+  FaUserPlus,
+  FaShieldAlt,
+  FaCogs,
 } from "react-icons/fa";
 
 const AdminMenu = () => {
+  const { user } = useAuth();
+
+  const role = String(user?.role || "").trim().toLowerCase();
+
+  const isSuperAdmin = role === "superadmin";
+  const isFullAdmin = ["superadmin", "admin"].includes(role);
+
+  const permissions = Array.isArray(user?.permissions)
+    ? user.permissions
+    : [];
+
+  const hasPermission = (permission) => {
+    return isFullAdmin || permissions.includes(permission);
+  };
+
   return (
     <>
-      {/* Dashboard */}
-      <MenuItem
-        to="/admin/dashboard"
-        title="Dashboard"
-        icon={<FaChartBar />}
-      />
+      {/* =====================================
+          SUPER ADMIN MENU
+      ===================================== */}
 
-      {/* Users */}
-      <MenuItem
-        to="/admin/users"
-        title="Manage Users"
-        icon={<FaUsers />}
-      />
+      {isSuperAdmin && (
+        <>
+          <div className="px-3 mb-3">
+            <p className="text-[10px] uppercase tracking-widest font-bold text-blue-500">
+              Super Admin
+            </p>
+          </div>
+
+          <MenuItem
+            to="/superadmin"
+            title="Overview"
+            icon={<FaChartBar />}
+          />
+
+          <MenuItem
+            to="/superadmin/staff"
+            title="Assistant Admins"
+            icon={<FaUsersCog />}
+          />
+
+          <MenuItem
+            to="/superadmin/staff/create"
+            title="Create Assistant Admin"
+            icon={<FaUserPlus />}
+          />
+
+          <div className="px-3 mt-6 mb-3">
+            <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
+              Admin Operations
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* =====================================
+          GENERAL ADMIN MENU
+      ===================================== */}
+
+      {!isSuperAdmin && (
+        <div className="px-3 mb-3">
+          <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
+            Main Menu
+          </p>
+        </div>
+      )}
+
+      {/* Dashboard */}
+      {!isSuperAdmin && (
+        <MenuItem
+          to="/admin/dashboard"
+          title="Dashboard"
+          icon={<FaChartBar />}
+        />
+      )}
+
+      {/* Users / Customers */}
+      {hasPermission("customers:read") && (
+        <MenuItem
+          to="/admin/users"
+          title="Manage Users"
+          icon={<FaUsers />}
+        />
+      )}
 
       {/* Orders */}
-      <MenuItem
-        to="/admin/orders"
-        title="Orders"
-        icon={<FaShoppingBag />}
-      />
+      {hasPermission("orders:read") && (
+        <MenuItem
+          to="/admin/orders"
+          title="Orders"
+          icon={<FaShoppingBag />}
+        />
+      )}
 
       {/* Products */}
-      <MenuItem
-        to="/admin/products"
-        title="Products"
-        icon={<FaBoxOpen />}
-      />
+      {hasPermission("products:read") && (
+        <MenuItem
+          to="/admin/products"
+          title="Products"
+          icon={<FaBoxOpen />}
+        />
+      )}
 
-      {/* Categories */}
-      <MenuItem
-        to="/admin/category"
-        title="Category"
-        icon={<FaTags />}
-      />
+      {/* Full Admin and Super Admin only */}
+      {isFullAdmin && (
+        <>
+          <MenuItem
+            to="/admin/category"
+            title="Category"
+            icon={<FaTags />}
+          />
 
-      {/* Reviews */}
-      <MenuItem
-        to="/admin/reviews"
-        title="Reviews"
-        icon={<FaStar />}
-      />
+          <MenuItem
+            to="/admin/reviews"
+            title="Reviews"
+            icon={<FaStar />}
+          />
 
-      {/* Referral Management */}
-      <MenuItem
-        to="/admin/referral"
-        title="Referral Management"
-        icon={<FaUserFriends />}
-      />
+          <MenuItem
+            to="/admin/referral"
+            title="Referral Management"
+            icon={<FaUserFriends />}
+          />
 
-      {/* Withdrawal Management */}
-      <MenuItem
-        to="/admin/withdral"
-        title="Withdrawal Management"
-        icon={<FaMoneyBillWave />}
-      />
+          <MenuItem
+            to="/admin/withdral"
+            title="Withdrawal Management"
+            icon={<FaMoneyBillWave />}
+          />
 
-      {/* Reports */}
-      <MenuItem
-        to="/admin/report"
-        title="Report"
-        icon={<FaFileAlt />}
-      />
+          <MenuItem
+            to="/admin/report"
+            title="Report"
+            icon={<FaFileAlt />}
+          />
 
-      {/* Vendors */}
-      <MenuItem
-        to="/admin/vendors"
-        title="Vendors"
-        icon={<FaStore />}
-      />
+          <MenuItem
+            to="/admin/vendors"
+            title="Vendors"
+            icon={<FaStore />}
+          />
 
-      {/* Newsletter */}
-      <MenuItem
-        to="/admin/newsletter"
-        title="Newsletter"
-        icon={<FaEnvelope />}
-      />
+          <MenuItem
+            to="/admin/newsletter"
+            title="Newsletter"
+            icon={<FaEnvelope />}
+          />
 
-      {/* Settings */}
-      <MenuItem
-        to="/admin/profile"
-        title="Settings"
-        icon={<FaCog />}
-      />
+          <MenuItem
+            to="/admin/profile"
+            title="Settings"
+            icon={<FaCog />}
+          />
 
-      {/* Hero Banners */}
-      <MenuItem
-        to="/admin/hero-banners"
-        title="Hero Banners"
-        icon={<FaImage />}
-      />
+          <MenuItem
+            to="/admin/hero-banners"
+            title="Hero Banners"
+            icon={<FaImage />}
+          />
 
-      {/* CMS Pages */}
-      <MenuItem
-        to="/admin/cms-pages"
-        title="CMS Pages"
-        icon={<FaFileCode />}
-      />
+          <MenuItem
+            to="/admin/cms-pages"
+            title="CMS Pages"
+            icon={<FaFileCode />}
+          />
+        </>
+      )}
     </>
   );
 };

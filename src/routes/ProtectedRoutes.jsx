@@ -2,7 +2,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 
-const ProtectedRoute = () => {
+const ProtectedRoute = ({ allowedRoles }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -25,39 +25,62 @@ const ProtectedRoute = () => {
     );
   }
 
-  const role = String(user.role || "").toLowerCase();
+  const role = String(user.role || "").trim().toLowerCase();
 
-  // Determine which area the current URL belongs to.
+  const roleHome = {
+    superadmin: "/superadmin",
+    admin: "/admin/dashboard",
+    subadmin: "/admin/dashboard",
+    vendor: "/vendor/dashboard",
+    user: "/",
+  };
+
   const isAdminPath = location.pathname.startsWith("/admin");
+  const isSuperAdminPath = location.pathname.startsWith("/superadmin");
   const isVendorPath = location.pathname.startsWith("/vendor");
+
   const isUserPath =
     location.pathname.startsWith("/user") ||
-    ["/wishlist", "/sell", "/profile", "/checkout", "/payment-success", "/withdrawal"].includes(
-      location.pathname
-    );
+    [
+      "/wishlist",
+      "/sell",
+      "/profile",
+      "/checkout",
+      "/payment-success",
+      "/withdrawal",
+    ].includes(location.pathname);
 
-  if (isAdminPath && role !== "admin") {
-    if (role === "vendor") {
-      return <Navigate to="/vendor/dashboard" replace />;
-    }
-
-    return <Navigate to="/" replace />;
+  // Reject accounts with an invalid or unsupported role.
+  if (!roleHome[role]) {
+    return <Navigate to="/login" replace />;
   }
 
+  // Explicit role restrictions supplied by individual routes.
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to={roleHome[role]} replace />;
+  }
+
+  // Super Admin area: only Super Admin.
+  if (isSuperAdminPath && role !== "superadmin") {
+    return <Navigate to={roleHome[role]} replace />;
+  }
+
+  // Admin area: Admin, Super Admin and Assistant Admin.
+  if (
+    isAdminPath &&
+    !["admin", "superadmin", "subadmin"].includes(role)
+  ) {
+    return <Navigate to={roleHome[role]} replace />;
+  }
+
+  // Vendor area: only vendors.
   if (isVendorPath && role !== "vendor") {
-    if (role === "admin") {
-      return <Navigate to="/admin/dashboard" replace />;
-    }
-
-    return <Navigate to="/" replace />;
+    return <Navigate to={roleHome[role]} replace />;
   }
 
-  if (isUserPath && role === "admin") {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
-  if (isUserPath && role === "vendor") {
-    return <Navigate to="/vendor/dashboard" replace />;
+  // Customer-only pages.
+  if (isUserPath && role !== "user") {
+    return <Navigate to={roleHome[role]} replace />;
   }
 
   return <Outlet />;

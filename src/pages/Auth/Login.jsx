@@ -178,7 +178,7 @@ const Login = () => {
           WELCOME HEADER
       ========================= */}
 
-      <div className="mb-8">
+      <div className="mb-8 text-center">
 
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
           Welcome back<span className="text-blue-600">.</span>

@@ -168,28 +168,6 @@ const Signup = () => {
 
       <div className="text-center mb-8">
 
-        <div
-          className="
-            w-16
-            h-16
-            mx-auto
-            rounded-2xl
-            bg-gradient-to-br
-            from-[var(--color-primary)]
-            to-[var(--color-accent)]
-            flex
-            items-center
-            justify-center
-            text-white
-            text-2xl
-            font-bold
-            shadow-[var(--shadow-primary)]
-            mb-4
-          "
-        >
-          EC
-        </div>
-
         <h1 className="text-3xl font-bold">
           Create Your Account
         </h1>

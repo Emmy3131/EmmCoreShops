@@ -1,6 +1,15 @@
 
 import { useState } from "react";
-import { FaGoogle, FaApple, FaEye, FaEyeSlash, FaLock } from "react-icons/fa";
+
+import {
+  FaEye,
+  FaEyeSlash,
+  FaLock,
+  FaEnvelope,
+  FaArrowRight,
+  FaShieldAlt,
+} from "react-icons/fa";
+
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -65,7 +74,6 @@ const Login = () => {
       return getDashboardPath(role);
     }
 
-    // Keep users inside their appropriate dashboard areas.
     if (role === "superadmin") {
       return redirect.startsWith("/superadmin")
         ? redirect
@@ -85,7 +93,6 @@ const Login = () => {
     }
 
     if (role === "user") {
-      // Customers should not be redirected into staff dashboards.
       if (
         redirect.startsWith("/admin") ||
         redirect.startsWith("/superadmin") ||
@@ -152,6 +159,7 @@ const Login = () => {
       }
 
       navigate(destination, { replace: true });
+
     } catch (err) {
       toast.error(
         err.response?.data?.message ||
@@ -165,184 +173,153 @@ const Login = () => {
 
   return (
     <div className="w-full">
-      {/* BRAND HEADER */}
 
-      <div className="text-center mb-8">
-        <div
-          className="
-            w-16 h-16 mx-auto rounded-2xl
-            bg-gradient-to-br
-            from-[var(--color-primary)]
-            to-[var(--color-accent)]
-            flex items-center justify-center
-            text-white text-2xl font-bold
-            shadow-[var(--shadow-primary)] mb-4
-          "
-        >
-          EC
-        </div>
+      {/* =========================
+          WELCOME HEADER
+      ========================= */}
 
-        <h1 className="text-3xl font-bold text-[var(--color-text-primary)]">
-          Welcome Back
+      <div className="mb-8">
+
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          Welcome back<span className="text-blue-600">.</span>
         </h1>
 
-        <p className="mt-2 text-[var(--color-text-muted)]">
-          Login to continue shopping with EmmCoreShops
+        <p className="mt-3 text-sm leading-6 text-gray-500 sm:text-base">
+          Sign in to your account and continue discovering
+          products you'll love.
         </p>
+
       </div>
 
-      {/* LOGIN CARD */}
 
-      <div
-        className="
-          bg-[var(--color-surface)]
-          border border-[var(--color-border)]
-          rounded-[var(--radius-xl)]
-          p-6 sm:p-8
-          shadow-[var(--shadow-lg)]
-        "
-      >
-        {/* SOCIAL LOGIN */}
+      {/* =========================
+          LOGIN CARD
+      ========================= */}
 
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          <button
-            type="button"
-            className="
-              flex items-center justify-center gap-2
-              border border-[var(--color-border)]
-              rounded-[var(--radius-md)] py-3
-              text-sm font-medium
-              text-[var(--color-text-secondary)]
-              hover:bg-[var(--color-surface-hover)]
-              transition
-            "
-          >
-            <FaGoogle className="text-red-500" />
-            Google
-          </button>
+      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_15px_50px_rgba(15,23,42,0.06)] sm:p-8">
 
-          <button
-            type="button"
-            className="
-              flex items-center justify-center gap-2
-              border border-[var(--color-border)]
-              rounded-[var(--radius-md)] py-3
-              text-sm font-medium
-              text-[var(--color-text-secondary)]
-              hover:bg-[var(--color-surface-hover)]
-              transition
-            "
-          >
-            <FaApple />
-            Apple
-          </button>
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
 
-        {/* DIVIDER */}
-
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-px bg-[var(--color-border)] flex-1" />
-
-          <span className="text-xs text-[var(--color-text-light)]">
-            OR CONTINUE WITH EMAIL
-          </span>
-
-          <div className="h-px bg-[var(--color-border)] flex-1" />
-        </div>
-
-        {/* FORM */}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
           {/* EMAIL */}
 
           <div>
-            <label className="block text-sm font-semibold text-[var(--color-text-primary)] mb-2">
+
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-semibold text-gray-800"
+            >
               Email Address
             </label>
 
-            <input
-              type="email"
-              name="email"
-              required
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className="
-                w-full px-4 py-3
-                rounded-[var(--radius-md)]
-                border border-[var(--color-border)]
-                bg-[var(--color-background)]
-                text-[var(--color-text-primary)]
-                outline-none transition
-                focus:border-[var(--color-primary)]
-                focus:ring-4 focus:ring-blue-100
-              "
-            />
+            <div className="group relative">
+
+              <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition group-focus-within:text-blue-600" />
+
+              <input
+                id="email"
+                type="email"
+                name="email"
+                required
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter your email address"
+                className="
+                  w-full rounded-xl
+                  border border-gray-200
+                  bg-gray-50
+                  py-3.5 pl-11 pr-4
+                  text-sm text-gray-900
+                  outline-none transition-all
+                  placeholder:text-gray-400
+                  hover:border-gray-300
+                  focus:border-blue-500
+                  focus:bg-white
+                  focus:ring-4 focus:ring-blue-500/10
+                "
+              />
+
+            </div>
+
           </div>
+
 
           {/* PASSWORD */}
 
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-semibold text-[var(--color-text-primary)]">
+
+            <div className="mb-2 flex items-center justify-between">
+
+              <label
+                htmlFor="password"
+                className="text-sm font-semibold text-gray-800"
+              >
                 Password
               </label>
 
               <Link
                 to="/forgot-password"
-                className="
-                  text-sm font-semibold
-                  text-[var(--color-primary)]
-                  hover:text-[var(--color-accent-dark)]
-                "
+                className="text-xs font-bold text-blue-600 transition hover:text-blue-800 sm:text-sm"
               >
                 Forgot Password?
               </Link>
+
             </div>
 
-            <div className="relative">
-              <FaLock
-                className="
-                  absolute left-4 top-1/2
-                  -translate-y-1/2
-                  text-[var(--color-text-light)]
-                "
-              />
+            <div className="group relative">
+
+              <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition group-focus-within:text-blue-600" />
 
               <input
+                id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
                 required
+                autoComplete="current-password"
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Enter your password"
                 className="
-                  w-full pl-11 pr-12 py-3
-                  rounded-[var(--radius-md)]
-                  border border-[var(--color-border)]
-                  bg-[var(--color-background)]
-                  outline-none transition
-                  focus:border-[var(--color-primary)]
-                  focus:ring-4 focus:ring-blue-100
+                  w-full rounded-xl
+                  border border-gray-200
+                  bg-gray-50
+                  py-3.5 pl-11 pr-12
+                  text-sm text-gray-900
+                  outline-none transition-all
+                  placeholder:text-gray-400
+                  hover:border-gray-300
+                  focus:border-blue-500
+                  focus:bg-white
+                  focus:ring-4 focus:ring-blue-500/10
                 "
               />
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowPassword((prev) => !prev)
-                }
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
                 className="
                   absolute right-4 top-1/2
                   -translate-y-1/2
-                  text-[var(--color-text-muted)]
-                  hover:text-[var(--color-primary)]
+                  text-gray-400
+                  transition hover:text-blue-600
                 "
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
+
             </div>
+
           </div>
+
+
+          {/* REMEMBER / SECURITY NOTE */}
+
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <FaShieldAlt className="text-green-500" />
+            Your login details are protected.
+          </div>
+
 
           {/* LOGIN BUTTON */}
 
@@ -351,28 +328,47 @@ const Login = () => {
             disabled={loading}
             className="w-full"
           >
-            {loading ? "Logging in..." : "Login to Account"}
+            <span className="flex items-center justify-center gap-2">
+              {loading ? "Signing you in..." : "Sign In to Your Account"}
+
+              {!loading && <FaArrowRight />}
+            </span>
           </Button>
+
         </form>
 
-        {/* FOOTER */}
 
-        <div className="text-center mt-7">
-          <p className="text-sm text-[var(--color-text-muted)]">
+        {/* SIGNUP LINK */}
+
+        <div className="mt-7 border-t border-gray-100 pt-6 text-center">
+
+          <p className="text-sm text-gray-500">
             Don't have an account?{" "}
 
             <Link
               to="/signup"
-              className="
-                font-bold text-[var(--color-primary)]
-                hover:text-[var(--color-accent-dark)]
-              "
+              className="font-bold text-blue-600 transition hover:text-blue-800"
             >
-              Create Account
+              Create an account
             </Link>
           </p>
+
         </div>
+
       </div>
+
+
+      {/* BOTTOM MESSAGE */}
+
+      <div className="mt-6 text-center">
+
+        <p className="text-xs leading-6 text-gray-400">
+          By signing in, you can manage your account,
+          track your orders and enjoy shopping with EmmCoreShops.
+        </p>
+
+      </div>
+
     </div>
   );
 };

@@ -21,21 +21,29 @@ import {
   FaUserPlus,
 } from "react-icons/fa";
 
-const AdminMenu = () => {
-  const { user } = useAuth();
+const AdminMenu = ({ user: userProp }) => {
+  const { user: authUser } = useAuth();
+
+  const user = userProp || authUser;
 
   const role = String(user?.role || "").trim().toLowerCase();
 
   const isSuperAdmin = role === "superadmin";
   const isFullAdmin = ["superadmin", "admin"].includes(role);
+  const isSubAdmin = role === "subadmin";
 
   const permissions = Array.isArray(user?.permissions)
     ? user.permissions
     : [];
 
   const hasPermission = (permission) => {
-    return isFullAdmin || permissions.includes(permission);
+    if (isFullAdmin) return true;
+
+    return isSubAdmin && permissions.includes(permission);
   };
+
+  // Dashboard is available to all administrative roles.
+  const canAccessDashboard = ["admin", "superadmin", "subadmin"].includes(role);
 
   return (
     <>
@@ -57,7 +65,6 @@ const AdminMenu = () => {
             icon={<FaChartBar />}
           />
 
-          {/* ASSISTANT ADMIN MANAGEMENT */}
           <MenuItem
             to="/superadmin/staff"
             title="Assistant Admins"
@@ -70,7 +77,6 @@ const AdminMenu = () => {
             icon={<FaUserPlus />}
           />
 
-          {/* REGULAR ADMIN MANAGEMENT */}
           <div className="px-3 mt-6 mb-3">
             <p className="text-[10px] uppercase tracking-widest font-bold text-blue-500">
               Admin Management
@@ -89,7 +95,6 @@ const AdminMenu = () => {
             icon={<FaUserPlus />}
           />
 
-          {/* ADMIN OPERATIONS */}
           <div className="px-3 mt-6 mb-3">
             <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
               Admin Operations
@@ -111,7 +116,8 @@ const AdminMenu = () => {
       )}
 
       {/* DASHBOARD */}
-      {!isSuperAdmin && (
+
+      {canAccessDashboard && (
         <MenuItem
           to="/admin/dashboard"
           title="Dashboard"
@@ -119,7 +125,8 @@ const AdminMenu = () => {
         />
       )}
 
-      {/* USERS / CUSTOMERS */}
+      {/* CUSTOMERS */}
+
       {hasPermission("customers:read") && (
         <MenuItem
           to="/admin/users"
@@ -129,6 +136,7 @@ const AdminMenu = () => {
       )}
 
       {/* ORDERS */}
+
       {hasPermission("orders:read") && (
         <MenuItem
           to="/admin/orders"
@@ -138,6 +146,7 @@ const AdminMenu = () => {
       )}
 
       {/* PRODUCTS */}
+
       {hasPermission("products:read") && (
         <MenuItem
           to="/admin/products"
@@ -147,6 +156,7 @@ const AdminMenu = () => {
       )}
 
       {/* FULL ADMIN AND SUPER ADMIN ONLY */}
+
       {isFullAdmin && (
         <>
           <MenuItem

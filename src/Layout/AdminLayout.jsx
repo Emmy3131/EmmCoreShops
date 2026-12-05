@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  Navigate,
+} from "react-router-dom";
 
 import {
   FaBars,
@@ -17,6 +22,21 @@ const AdminLayout = () => {
 
   const { user, logout } = useAuth();
   const role = String(user?.role || "").trim().toLowerCase();
+
+  // Only authorized administrative roles can access this layout
+  const allowedAdminRoles = ["admin", "superadmin", "subadmin"];
+
+  const roleHome = {
+    user: "/",
+    vendor: "/vendor/dashboard",
+    admin: "/admin/dashboard",
+    subadmin: "/admin/dashboard",
+    superadmin: "/superadmin",
+  };
+
+  if (!user || !allowedAdminRoles.includes(role)) {
+    return <Navigate to={roleHome[role] || "/login"} replace />;
+  }
 
   const panelLabel =
     role === "superadmin"
@@ -304,8 +324,8 @@ const AdminLayout = () => {
             "
           >
             {/* SECTION LABEL */}
-            
-            <AdminMenu />
+
+            <AdminMenu user={user} />
           </div>
 
           {/* =====================================

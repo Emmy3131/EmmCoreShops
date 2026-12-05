@@ -2,7 +2,10 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 
-const ProtectedRoute = ({ allowedRoles }) => {
+const ProtectedRoute = ({
+  allowedRoles,
+  requiredPermissions = [],
+}) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -50,12 +53,12 @@ const ProtectedRoute = ({ allowedRoles }) => {
       "/withdrawal",
     ].includes(location.pathname);
 
-  // Reject accounts with an invalid or unsupported role.
+  // Reject unsupported account roles.
   if (!roleHome[role]) {
     return <Navigate to="/login" replace />;
   }
 
-  // Explicit role restrictions supplied by individual routes.
+  // Explicit role restrictions.
   if (allowedRoles && !allowedRoles.includes(role)) {
     return <Navigate to={roleHome[role]} replace />;
   }
@@ -81,6 +84,25 @@ const ProtectedRoute = ({ allowedRoles }) => {
   // Customer-only pages.
   if (isUserPath && role !== "user") {
     return <Navigate to={roleHome[role]} replace />;
+  }
+
+  // Permission-level protection for Assistant Admins.
+  // Full admins automatically have all administrative permissions.
+  if (
+    role === "subadmin" &&
+    requiredPermissions.length > 0
+  ) {
+    const userPermissions = Array.isArray(user.permissions)
+      ? user.permissions
+      : [];
+
+    const hasRequiredPermissions = requiredPermissions.every(
+      (permission) => userPermissions.includes(permission)
+    );
+
+    if (!hasRequiredPermissions) {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
   }
 
   return <Outlet />;

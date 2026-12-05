@@ -80,7 +80,6 @@ import ScrollToTop from "./Context/ScrollToTop";
 const AppRouter = () => {
   const { loading } = useAuth();
 
-  // Wait for authentication to initialize before rendering routes.
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -97,6 +96,7 @@ const AppRouter = () => {
         {/* =====================================================
             PUBLIC WEBSITE
         ===================================================== */}
+
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/cart" element={<Cart />} />
@@ -106,35 +106,44 @@ const AppRouter = () => {
           <Route path="/search" element={<SearchProducts />} />
           <Route path="/page/:slug" element={<StaticPage />} />
           <Route path="/products" element={<AllProduct />} />
+
           <Route
             path="/products/new-arrivals"
             element={<NewArrival />}
           />
+
           <Route
             path="/products/trending"
             element={<TrendingProducts />}
           />
+
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/preview/:slug" element={<PreviewPage />} />
 
           {/* =====================================================
               CUSTOMER AREA
+              ONLY CUSTOMER ACCOUNTS
           ===================================================== */}
+
           <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
             <Route element={<UserLayout />}>
               <Route path="/user/orders" element={<MyOrder />} />
               <Route path="/user/refferal" element={<Refferal />} />
               <Route path="/wishlist" element={<MySavedItems />} />
+
               <Route
                 path="/sell"
                 element={<SellOnEmmCoreShopes />}
               />
+
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/checkout" element={<Checkout />} />
+
               <Route
                 path="/payment-success"
                 element={<PaymentSuccess />}
               />
+
               <Route path="/withdrawal" element={<Withdrawal />} />
             </Route>
           </Route>
@@ -142,7 +151,9 @@ const AppRouter = () => {
 
         {/* =====================================================
             VENDOR AREA
+            ONLY VENDOR ACCOUNTS
         ===================================================== */}
+
         <Route element={<ProtectedRoute allowedRoles={["vendor"]} />}>
           <Route element={<VendorLayout />}>
             <Route
@@ -154,7 +165,9 @@ const AppRouter = () => {
 
         {/* =====================================================
             SUPER ADMIN AREA
+            ONLY SUPERADMIN
         ===================================================== */}
+
         <Route
           element={<ProtectedRoute allowedRoles={["superadmin"]} />}
         >
@@ -199,6 +212,7 @@ const AppRouter = () => {
         {/* =====================================================
             ADMIN AND ASSISTANT ADMIN AREA
         ===================================================== */}
+
         <Route
           element={
             <ProtectedRoute
@@ -207,73 +221,15 @@ const AppRouter = () => {
           }
         >
           <Route element={<AdminLayout />}>
+
+            {/* -----------------------------------------------
+                GENERAL ADMIN DASHBOARD
+                Available to all admin roles.
+            ----------------------------------------------- */}
+
             <Route
               path="/admin/dashboard"
               element={<AdminDashboard />}
-            />
-
-            <Route path="/admin/users" element={<Users />} />
-
-            <Route path="/admin/orders" element={<Orders />} />
-
-            <Route
-              path="/admin/products"
-              element={<Products />}
-            />
-
-            <Route
-              path="/admin/category"
-              element={<Category />}
-            />
-
-            <Route
-              path="/admin/hero-banners"
-              element={<HeroBanners />}
-            />
-
-            <Route
-              path="/admin/hero-banners/edit/:id"
-              element={<EditHeroBanner />}
-            />
-
-            <Route
-              path="/admin/hero-banners/add"
-              element={<AddHeroBanners />}
-            />
-
-            <Route
-              path="/admin/newsletter"
-              element={<NewsletterSub />}
-            />
-
-            <Route
-              path="/admin/category/add"
-              element={<AddCategory />}
-            />
-
-            <Route
-              path="/admin/category/edit/:id"
-              element={<EditCategory />}
-            />
-
-            <Route
-              path="/admin/reviews"
-              element={<Reviews />}
-            />
-
-            <Route
-              path="/admin/referral"
-              element={<ReferralManagement />}
-            />
-
-            <Route
-              path="/admin/report"
-              element={<Report />}
-            />
-
-            <Route
-              path="/admin/vendors"
-              element={<Vendors />}
             />
 
             <Route
@@ -281,53 +237,212 @@ const AppRouter = () => {
               element={<Profile />}
             />
 
-            <Route
-              path="/admin/products/add"
-              element={<AddProduct />}
-            />
+            {/* -----------------------------------------------
+                CUSTOMER MANAGEMENT
+                Requires customers:read for subadmins.
+            ----------------------------------------------- */}
 
             <Route
-              path="/admin/products/edit/:id"
-              element={<EditProduct />}
-            />
+              element={
+                <ProtectedRoute
+                  requiredPermissions={["customers:read"]}
+                />
+              }
+            >
+              <Route path="/admin/users" element={<Users />} />
+            </Route>
+
+            {/* -----------------------------------------------
+                ORDER MANAGEMENT
+                Requires orders:read for subadmins.
+            ----------------------------------------------- */}
 
             <Route
-              path="/admin/cms-pages"
-              element={<PageList />}
-            />
+              element={
+                <ProtectedRoute
+                  requiredPermissions={["orders:read"]}
+                />
+              }
+            >
+              <Route path="/admin/orders" element={<Orders />} />
+            </Route>
+
+            {/* -----------------------------------------------
+                PRODUCT MANAGEMENT
+                Requires products:read.
+            ----------------------------------------------- */}
 
             <Route
-              path="/admin/cms-pages/create"
-              element={<CreateCMSPage />}
-            />
+              element={
+                <ProtectedRoute
+                  requiredPermissions={["products:read"]}
+                />
+              }
+            >
+              <Route
+                path="/admin/products"
+                element={<Products />}
+              />
+
+              <Route
+                path="/admin/category"
+                element={<Category />}
+              />
+            </Route>
+
+            {/* -----------------------------------------------
+                CREATE PRODUCTS AND CATEGORIES
+                Requires products:create.
+            ----------------------------------------------- */}
 
             <Route
-              path="/admin/cms-pages/edit/:id"
-              element={<EditCMSPage />}
-            />
+              element={
+                <ProtectedRoute
+                  requiredPermissions={["products:create"]}
+                />
+              }
+            >
+              <Route
+                path="/admin/products/add"
+                element={<AddProduct />}
+              />
+
+              <Route
+                path="/admin/category/add"
+                element={<AddCategory />}
+              />
+            </Route>
+
+            {/* -----------------------------------------------
+                EDIT PRODUCTS AND CATEGORIES
+                Requires products:update.
+            ----------------------------------------------- */}
 
             <Route
-              path="/admin/withdral"
-              element={<WithdrawalManagement />}
-            />
+              element={
+                <ProtectedRoute
+                  requiredPermissions={["products:update"]}
+                />
+              }
+            >
+              <Route
+                path="/admin/products/edit/:id"
+                element={<EditProduct />}
+              />
+
+              <Route
+                path="/admin/category/edit/:id"
+                element={<EditCategory />}
+              />
+            </Route>
+
+            {/* -----------------------------------------------
+                FULL ADMIN ONLY SECTIONS
+
+                These sections currently have no dedicated
+                assistant-admin permissions in UserModel.
+
+                Only admin and superadmin can access them.
+            ----------------------------------------------- */}
+
+            <Route
+              element={
+                <ProtectedRoute
+                  allowedRoles={["admin", "superadmin"]}
+                />
+              }
+            >
+              {/* Hero banners */}
+              <Route
+                path="/admin/hero-banners"
+                element={<HeroBanners />}
+              />
+
+              <Route
+                path="/admin/hero-banners/edit/:id"
+                element={<EditHeroBanner />}
+              />
+
+              <Route
+                path="/admin/hero-banners/add"
+                element={<AddHeroBanners />}
+              />
+
+              {/* Newsletter */}
+              <Route
+                path="/admin/newsletter"
+                element={<NewsletterSub />}
+              />
+
+              {/* Reviews */}
+              <Route
+                path="/admin/reviews"
+                element={<Reviews />}
+              />
+
+              {/* Referrals */}
+              <Route
+                path="/admin/referral"
+                element={<ReferralManagement />}
+              />
+
+              {/* Reports */}
+              <Route
+                path="/admin/report"
+                element={<Report />}
+              />
+
+              {/* Vendors */}
+              <Route
+                path="/admin/vendors"
+                element={<Vendors />}
+              />
+
+              {/* CMS */}
+              <Route
+                path="/admin/cms-pages"
+                element={<PageList />}
+              />
+
+              <Route
+                path="/admin/cms-pages/create"
+                element={<CreateCMSPage />}
+              />
+
+              <Route
+                path="/admin/cms-pages/edit/:id"
+                element={<EditCMSPage />}
+              />
+
+              {/* Withdrawals */}
+              <Route
+                path="/admin/withdral"
+                element={<WithdrawalManagement />}
+              />
+            </Route>
+
           </Route>
         </Route>
 
         {/* =====================================================
             AUTHENTICATION
         ===================================================== */}
+
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+
           <Route
             path="/forgot-password"
             element={<ForgotPassword />}
           />
+
           <Route
             path="/reset-password/:token"
             element={<ResetPassword />}
           />
         </Route>
+
       </Routes>
     </BrowserRouter>
   );

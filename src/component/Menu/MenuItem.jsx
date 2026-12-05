@@ -1,11 +1,20 @@
 
 import { NavLink } from "react-router-dom";
 
-const MenuItem = ({ to, icon, title }) => {
+const MenuItem = ({ to, icon, title, onClick }) => {
+  // These routes should only match their exact URL.
+  const exactRoutes = [
+    "/superadmin",
+    "/admin/dashboard",
+  ];
+
+  const isExactRoute = exactRoutes.includes(to);
+
   return (
     <NavLink
       to={to}
-      end
+      end={isExactRoute}
+      onClick={onClick}
       className={({ isActive }) =>
         `
         group

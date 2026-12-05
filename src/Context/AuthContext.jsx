@@ -17,6 +17,15 @@ import {
 const AuthContext = createContext(null);
 
 /* =====================================================
+   CLEAR AUTHENTICATION STORAGE
+===================================================== */
+
+const clearAuthStorage = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+};
+
+/* =====================================================
    GET PRODUCT ID FROM GUEST CART ITEM
 ===================================================== */
 
@@ -37,7 +46,18 @@ const getGuestProductId = (item) => {
 ===================================================== */
 
 const mergeGuestCart = async () => {
-  const guestItems = getGuestCartItems();
+  let guestItems = [];
+
+  try {
+    guestItems = getGuestCartItems();
+  } catch (error) {
+    console.error("Could not read guest cart:", error);
+
+    return {
+      successCount: 0,
+      failedCount: 0,
+    };
+  }
 
   if (!Array.isArray(guestItems) || guestItems.length === 0) {
     return {
@@ -64,13 +84,11 @@ const mergeGuestCart = async () => {
     }
 
     try {
-      // Send the guest item to the authenticated user's database cart.
       await api.post("/cart", {
         productId: String(productId),
         quantity,
       });
 
-      // Remove this guest item only after the backend confirms success.
       removeGuestItem(String(productId));
 
       successCount++;
@@ -84,7 +102,6 @@ const mergeGuestCart = async () => {
     }
   }
 
-  // Notify components that display cart information.
   window.dispatchEvent(new Event("cart-updated"));
   window.dispatchEvent(new Event("guest-cart-updated"));
 
@@ -104,79 +121,98 @@ export const AuthProvider = ({ children }) => {
 
   /* =====================================================
      INITIALIZE AUTHENTICATION
+
+     IMPORTANT:
+     localStorage user data is NEVER trusted until
+     the backend verifies the token.
   ===================================================== */
 
   const initAuth = useCallback(async () => {
     const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
 
+    // No token means no authenticated session.
     if (!token) {
+      clearAuthStorage();
       setUser(null);
       setLoading(false);
       return;
     }
 
-    if (storedUser) {
-      try {
-        setUser({
-          ...JSON.parse(storedUser),
-          token,
-        });
-      } catch {
-        localStorage.removeItem("user");
-      }
-    }
-
     try {
+      // Verify the session directly with the backend.
       const response = await api.get("/users/me");
 
-      if (response.data?.status === "success") {
-        const responseData = response.data.data;
-        const freshUser = responseData?.user || responseData;
+      // Prevent an old request from restoring a session
+      // after logout or another login.
+      if (localStorage.getItem("token") !== token) {
+        return;
+      }
 
-        if (!freshUser || typeof freshUser !== "object") {
-          throw new Error("Invalid authentication response.");
-        }
+      if (response.data?.status !== "success") {
+        throw new Error("Authentication verification failed.");
+      }
 
-        const authenticatedUser = {
-          ...freshUser,
-          token,
-        };
+      const responseData = response.data.data;
+      const freshUser = responseData?.user || responseData;
 
-        setUser(authenticatedUser);
+      // Require a valid authenticated user response.
+      if (
+        !freshUser ||
+        typeof freshUser !== "object" ||
+        !freshUser._id ||
+        !freshUser.role
+      ) {
+        throw new Error("Invalid authentication response.");
+      }
 
-        localStorage.setItem(
-          "user",
-          JSON.stringify(authenticatedUser)
-        );
+      const authenticatedUser = {
+        ...freshUser,
+        token,
+      };
 
-        // Retry any guest cart items left from a previous failed merge.
+      // Only now is the user considered authenticated.
+      setUser(authenticatedUser);
+
+      localStorage.setItem(
+        "user",
+        JSON.stringify(authenticatedUser)
+      );
+
+      // Merge guest cart separately.
+      // Cart errors must not invalidate authentication.
+      try {
         await mergeGuestCart();
-      } else {
-        setUser(null);
+      } catch (error) {
+        console.error("Guest cart merge failed:", error);
       }
-    } catch (error) {
-      const statusCode = error.response?.status;
 
-      if (statusCode === 401 || statusCode === 403) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        setUser(null);
-      } else {
-        console.error(
-          "Could not verify authentication:",
-          error.response?.data?.message || error.message
-        );
+    } catch (error) {
+      // Do not clear a newer session created during this request.
+      if (localStorage.getItem("token") !== token) {
+        return;
       }
+
+      console.error(
+        "Authentication verification failed:",
+        error.response?.data?.message || error.message
+      );
+
+      // Fail closed: an unverifiable session is not authenticated.
+      clearAuthStorage();
+      setUser(null);
+
     } finally {
       setLoading(false);
     }
   }, []);
 
+  /* =====================================================
+     INITIALIZE SESSION ON APP LOAD
+  ===================================================== */
+
   useEffect(() => {
     initAuth();
   }, [initAuth]);
-
 
   /* =====================================================
      LOGIN
@@ -187,21 +223,26 @@ export const AuthProvider = ({ children }) => {
       throw new Error("Login requires user data and a token.");
     }
 
+    if (!userData._id || !userData.role) {
+      throw new Error("Invalid user information returned by login.");
+    }
+
     const authenticatedUser = {
       ...userData,
       token,
     };
 
-    // Save token before making cart requests.
     localStorage.setItem("token", token);
+
     localStorage.setItem(
       "user",
       JSON.stringify(authenticatedUser)
     );
 
     setUser(authenticatedUser);
+    setLoading(false);
 
-    // Login remains successful even if cart merging fails.
+    // A successful login must not fail because of cart merging.
     const mergeResult = await mergeGuestCart();
 
     return mergeResult;
@@ -211,20 +252,18 @@ export const AuthProvider = ({ children }) => {
      LOGOUT
   ===================================================== */
 
-
   const logout = () => {
-    // Remove authentication immediately.
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    // Immediately remove local authentication.
+    clearAuthStorage();
 
-    // Update application authentication state.
     setUser(null);
+    setLoading(false);
 
-    // Notify other components.
+    // Notify other application components.
     window.dispatchEvent(new Event("cart-updated"));
     window.dispatchEvent(new Event("auth:session-expired"));
 
-    // Inform the backend without blocking logout.
+    // Notify backend without blocking frontend logout.
     api.post("/users/logout").catch((error) => {
       console.warn(
         "Backend logout request failed:",
@@ -233,9 +272,14 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
+  /* =====================================================
+     HANDLE EXPIRED OR INVALID SESSIONS
+  ===================================================== */
 
   useEffect(() => {
     const handleSessionExpired = () => {
+      clearAuthStorage();
+
       setUser(null);
       setLoading(false);
     };
@@ -252,6 +296,10 @@ export const AuthProvider = ({ children }) => {
       );
     };
   }, []);
+
+  /* =====================================================
+     AUTH CONTEXT VALUE
+  ===================================================== */
 
   return (
     <AuthContext.Provider
